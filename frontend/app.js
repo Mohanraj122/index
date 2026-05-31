@@ -81,10 +81,12 @@ window.addEventListener('DOMContentLoaded', () => {
 function initCharts() {
     // 1. Price Chart Setup
     const container = document.getElementById('priceChartContainer');
+    const initWidth = container.clientWidth || 300;
+    const initHeight = container.clientHeight || 420;
     
     priceChart = LightweightCharts.createChart(container, {
-        width: container.clientWidth || 800,
-        height: container.clientHeight || 420,
+        width: initWidth,
+        height: initHeight,
         layout: {
             background: { type: 'solid', color: '#0b0f19' },
             textColor: '#8e9bb4',
@@ -115,20 +117,32 @@ function initCharts() {
         wickUpColor: '#00e676',
     });
 
-    // Handle Resize
-    window.addEventListener('resize', () => {
-        if (priceChart) {
-            priceChart.resize(container.clientWidth, container.clientHeight);
-        }
-        if (equityChart) {
-            const eqContainer = document.getElementById('equityChartContainer');
-            if (eqContainer.clientWidth > 0) {
-                equityChart.resize(eqContainer.clientWidth, eqContainer.clientHeight);
+    // Use ResizeObserver for robust chart scaling without stretching issues
+    const eqContainer = document.getElementById('equityChartContainer');
+    
+    const resizeObserver = new ResizeObserver(entries => {
+        for (let entry of entries) {
+            const width = Math.floor(entry.contentRect.width);
+            const height = Math.floor(entry.contentRect.height);
+            
+            if (entry.target === container && priceChart) {
+                if (width > 0 && height > 0) {
+                    priceChart.resize(width, height);
+                }
+            } else if (entry.target === eqContainer && equityChart) {
+                if (width > 0 && height > 0) {
+                    equityChart.resize(width, height);
+                }
             }
         }
         // Redraw Option Payoff chart so that SVG scales to new container widths
         updatePayoffAnalysis();
     });
+    
+    resizeObserver.observe(container);
+    if (eqContainer) {
+        resizeObserver.observe(eqContainer);
+    }
 }
 
 function setupEventListeners() {

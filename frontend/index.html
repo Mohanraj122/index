@@ -318,92 +318,94 @@
                 <div class="payoff-grid">
                     <div class="payoff-builder-panel">
                         <h3>Strategy Legs</h3>
-                        <table id="payoffLegsTable">
-                            <thead>
-                                <tr>
-                                    <th style="width: 40px;">Active</th>
-                                    <th>Direction</th>
-                                    <th>Strike Price</th>
-                                    <th>Type</th>
-                                    <th>Premium (LTP)</th>
-                                    <th>Qty (Lot)</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr class="leg-row" data-leg="0">
-                                    <td class="text-center"><input type="checkbox" class="leg-active" checked></td>
-                                    <td>
-                                        <select class="leg-dir">
-                                            <option value="buy" selected>BUY</option>
-                                            <option value="sell">SELL</option>
-                                        </select>
-                                    </td>
-                                    <td><input type="number" class="leg-strike" value="23550"></td>
-                                    <td>
-                                        <select class="leg-type">
-                                            <option value="CE" selected>Call (CE)</option>
-                                            <option value="PE">Put (PE)</option>
-                                        </select>
-                                    </td>
-                                    <td><input type="number" class="leg-premium" value="240" step="0.5"></td>
-                                    <td><input type="number" class="leg-qty" value="50" step="1"></td>
-                                </tr>
-                                <tr class="leg-row" data-leg="1">
-                                    <td class="text-center"><input type="checkbox" class="leg-active"></td>
-                                    <td>
-                                        <select class="leg-dir">
-                                            <option value="buy">BUY</option>
-                                            <option value="sell" selected>SELL</option>
-                                        </select>
-                                    </td>
-                                    <td><input type="number" class="leg-strike" value="23700"></td>
-                                    <td>
-                                        <select class="leg-type">
-                                            <option value="CE" selected>Call (CE)</option>
-                                            <option value="PE">Put (PE)</option>
-                                        </select>
-                                    </td>
-                                    <td><input type="number" class="leg-premium" value="120" step="0.5"></td>
-                                    <td><input type="number" class="leg-qty" value="50" step="1"></td>
-                                </tr>
-                                <tr class="leg-row" data-leg="2">
-                                    <td class="text-center"><input type="checkbox" class="leg-active"></td>
-                                    <td>
-                                        <select class="leg-dir">
-                                            <option value="buy" selected>BUY</option>
-                                            <option value="sell">SELL</option>
-                                        </select>
-                                    </td>
-                                    <td><input type="number" class="leg-strike" value="23400"></td>
-                                    <td>
-                                        <select class="leg-type">
-                                            <option value="CE">Call (CE)</option>
-                                            <option value="PE" selected>Put (PE)</option>
-                                        </select>
-                                    </td>
-                                    <td><input type="number" class="leg-premium" value="150" step="0.5"></td>
-                                    <td><input type="number" class="leg-qty" value="50" step="1"></td>
-                                </tr>
-                                <tr class="leg-row" data-leg="3">
-                                    <td class="text-center"><input type="checkbox" class="leg-active"></td>
-                                    <td>
-                                        <select class="leg-dir">
-                                            <option value="buy">BUY</option>
-                                            <option value="sell" selected>SELL</option>
-                                        </select>
-                                    </td>
-                                    <td><input type="number" class="leg-strike" value="23200"></td>
-                                    <td>
-                                        <select class="leg-type">
-                                            <option value="CE">Call (CE)</option>
-                                            <option value="PE" selected>Put (PE)</option>
-                                        </select>
-                                    </td>
-                                    <td><input type="number" class="leg-premium" value="80" step="0.5"></td>
-                                    <td><input type="number" class="leg-qty" value="50" step="1"></td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        <div class="table-container">
+                            <table id="payoffLegsTable">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 40px;">Active</th>
+                                        <th>Direction</th>
+                                        <th>Strike Price</th>
+                                        <th>Type</th>
+                                        <th>Premium (LTP)</th>
+                                        <th>Qty (Lot)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="leg-row" data-leg="0">
+                                        <td class="text-center"><input type="checkbox" class="leg-active" checked></td>
+                                        <td>
+                                            <select class="leg-dir">
+                                                <option value="buy" selected>BUY</option>
+                                                <option value="sell">SELL</option>
+                                            </select>
+                                        </td>
+                                        <td><input type="number" class="leg-strike" value="23550"></td>
+                                        <td>
+                                            <select class="leg-type">
+                                                <option value="CE" selected>Call (CE)</option>
+                                                <option value="PE">Put (PE)</option>
+                                            </select>
+                                        </td>
+                                        <td><input type="number" class="leg-premium" value="240" step="0.5"></td>
+                                        <td><input type="number" class="leg-qty" value="50" step="1"></td>
+                                    </tr>
+                                    <tr class="leg-row" data-leg="1">
+                                        <td class="text-center"><input type="checkbox" class="leg-active"></td>
+                                        <td>
+                                            <select class="leg-dir">
+                                                <option value="buy">BUY</option>
+                                                <option value="sell" selected>SELL</option>
+                                            </select>
+                                        </td>
+                                        <td><input type="number" class="leg-strike" value="23700"></td>
+                                        <td>
+                                            <select class="leg-type">
+                                                <option value="CE" selected>Call (CE)</option>
+                                                <option value="PE">Put (PE)</option>
+                                            </select>
+                                        </td>
+                                        <td><input type="number" class="leg-premium" value="120" step="0.5"></td>
+                                        <td><input type="number" class="leg-qty" value="50" step="1"></td>
+                                    </tr>
+                                    <tr class="leg-row" data-leg="2">
+                                        <td class="text-center"><input type="checkbox" class="leg-active"></td>
+                                        <td>
+                                            <select class="leg-dir">
+                                                <option value="buy" selected>BUY</option>
+                                                <option value="sell">SELL</option>
+                                            </select>
+                                        </td>
+                                        <td><input type="number" class="leg-strike" value="23400"></td>
+                                        <td>
+                                            <select class="leg-type">
+                                                <option value="CE">Call (CE)</option>
+                                                <option value="PE" selected>Put (PE)</option>
+                                            </select>
+                                        </td>
+                                        <td><input type="number" class="leg-premium" value="150" step="0.5"></td>
+                                        <td><input type="number" class="leg-qty" value="50" step="1"></td>
+                                    </tr>
+                                    <tr class="leg-row" data-leg="3">
+                                        <td class="text-center"><input type="checkbox" class="leg-active"></td>
+                                        <td>
+                                            <select class="leg-dir">
+                                                <option value="buy">BUY</option>
+                                                <option value="sell" selected>SELL</option>
+                                            </select>
+                                        </td>
+                                        <td><input type="number" class="leg-strike" value="23200"></td>
+                                        <td>
+                                            <select class="leg-type">
+                                                <option value="CE">Call (CE)</option>
+                                                <option value="PE" selected>Put (PE)</option>
+                                            </select>
+                                        </td>
+                                        <td><input type="number" class="leg-premium" value="80" step="0.5"></td>
+                                        <td><input type="number" class="leg-qty" value="50" step="1"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                         <div style="margin-top: 12px; display: flex; gap: 8px;">
                             <button id="recalcPayoffBtn" class="primary-btn" style="padding: 10px; font-size: 13px; border-radius: 8px; width: 100%;">
                                 <i class="fa-solid fa-arrows-rotate"></i> Recalculate Pay-off
@@ -524,7 +526,9 @@
                     </div>
                     <div class="equity-chart-panel">
                         <h3>Equity Curve</h3>
-                        <div id="equityChartContainer"></div>
+                        <div class="equity-chart-wrapper">
+                            <div id="equityChartContainer"></div>
+                        </div>
                     </div>
                 </div>
             </section>

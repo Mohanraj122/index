@@ -35,6 +35,11 @@
     -webkit-font-smoothing: antialiased;
 }
 
+html {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
 body {
     background-color: var(--bg-primary);
     color: var(--text-primary);
@@ -413,8 +418,11 @@ select {
 }
 
 #priceChartContainer {
+    position: absolute;
+    top: 0;
+    left: 0;
     width: 100%;
-    height: 420px;
+    height: 100%;
 }
 
 /* Volume Profile Overlay */
@@ -709,6 +717,9 @@ select {
 .table-container {
     overflow-x: auto;
     max-height: 350px;
+    width: 100%;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
 }
 
 table {
@@ -716,6 +727,26 @@ table {
     border-collapse: collapse;
     text-align: left;
     font-size: 13px;
+}
+
+#levelsTable {
+    min-width: 900px;
+}
+
+#constituentsTable {
+    min-width: 850px;
+}
+
+#tradesTable {
+    min-width: 850px;
+}
+
+#payoffTable {
+    min-width: 600px;
+}
+
+#payoffLegsTable {
+    min-width: 650px;
 }
 
 th {
@@ -809,9 +840,18 @@ tr:hover td {
     margin-bottom: 12px;
 }
 
-#equityChartContainer {
+.equity-chart-wrapper {
+    position: relative;
     width: 100%;
     height: 250px;
+}
+
+#equityChartContainer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
     background-color: #0b0f19;
     border-radius: 12px;
     border: 1px solid var(--glass-border);
@@ -977,11 +1017,18 @@ tr:hover td {
    MOBILE RESPONSIVENESS (iPhone Pro Max / Galaxy Ultra)
    ========================================== */
 @media (max-width: 768px) {
+    body {
+        height: auto;
+        overflow-y: auto;
+    }
+
     .app-container {
         flex-direction: column;
-        overflow-y: auto;
-        height: 100vh;
-        width: 100vw;
+        overflow-y: visible;
+        overflow-x: hidden;
+        height: auto;
+        width: 100%;
+        max-width: 100%;
     }
     
     .sidebar {
@@ -996,7 +1043,10 @@ tr:hover td {
     .main-content {
         padding: 16px;
         overflow-y: visible;
+        overflow-x: hidden;
         height: auto;
+        width: 100%;
+        max-width: 100%;
     }
     
     /* Sticky Navigation System */
@@ -1029,18 +1079,31 @@ tr:hover td {
         font-size: 12px;
     }
     
-    /* Statistics Header */
+    /* Statistics Header - Compact 2-column layout */
     .dashboard-header {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
         gap: 10px;
     }
     
     .stat-card {
-        padding: 14px;
+        padding: 10px;
+        gap: 8px;
+    }
+    
+    .stat-icon {
+        font-size: 24px;
     }
     
     .stat-details h2 {
-        font-size: 20px;
+        font-size: 18px;
+    }
+    
+    .stat-label {
+        font-size: 10px;
+    }
+    
+    .stat-sub {
+        font-size: 9px;
     }
     
     /* Layout components */
@@ -1063,6 +1126,16 @@ tr:hover td {
     
     .predictor-card {
         padding: 16px;
+    }
+
+    .result-header {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .gauge-labels {
+        flex-wrap: wrap;
+        gap: 4px;
     }
     
     .payoff-grid {
@@ -1104,6 +1177,10 @@ tr:hover td {
     .backtest-grid {
         grid-template-columns: 1fr;
         gap: 16px;
+    }
+
+    .equity-chart-wrapper {
+        height: 200px;
     }
     
     #equityChartContainer {
