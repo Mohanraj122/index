@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S/R Levels Analyzer & Backtester</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Global Error Handler for Debugging -->
+    <script>
+        window.onerror = function(message, source, lineno, colno, error) {
+            alert("JS Error: " + message + "\nSource: " + source + "\nLine: " + lineno + "\nStack: " + (error ? error.stack : "none"));
+            return false;
+        };
+    </script>
+    <!-- TradingView Lightweight Charts CDN (jsDelivr) -->
+    <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- Sidebar Navigation & Controls -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="fa-solid fa-chart-line logo-icon"></i>
+                <div class="brand-text">
+                    <h1>ANTIGRAVITY</h1>
+                    <span>S/R Quant Engine</span>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <h3><i class="fa-solid fa-coins"></i> Asset Selection</h3>
+                <div class="select-wrapper">
+                    <select id="assetSelect">
+                        <option value="^NSEI" selected>Nifty 50 Index (^NSEI)</option>
+                        <option value="^NSEBANK">Bank Nifty Index (^NSEBANK)</option>
+                        <option value="^BSESN">Sensex 30 Index (^BSESN)</option>
+                        <option value="custom">-- Custom Ticker --</option>
+                    </select>
+                </div>
+                
+                <div id="customTickerGroup" class="input-group hidden">
+                    <label for="customTicker">NSE Ticker (e.g. RELIANCE.NS) or US Ticker (e.g. AAPL)</label>
+                    <div class="search-box">
+                        <input type="text" id="customTicker" placeholder="RELIANCE.NS">
+                        <button id="applyCustomTickerBtn"><i class="fa-solid fa-arrow-right"></i></button>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="intervalSelect">Candle Interval</label>
+                    <div class="select-wrapper">
+                        <select id="intervalSelect">
+                            <option value="1d" selected>1 Day (Daily)</option>
+                            <option value="4h">4 Hours (Intraday)</option>
+                            <option value="1h">1 Hour (Intraday)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <h3><i class="fa-solid fa-sliders"></i> S/R Engine Settings</h3>
+                <div class="input-group">
+                    <label for="lookback">Pivot Lookback Candles</label>
+                    <input type="number" id="lookback" value="15" min="5" max="50">
+                    <span class="input-desc">Bars on either side of swing high/low</span>
+                </div>
+                <div class="input-group">
+                    <label for="proximity">Proximity Threshold (%)</label>
+                    <input type="number" id="proximity" value="1.5" min="0.1" max="5" step="0.1">
+                    <span class="input-desc">Merge levels within this price %</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3><i class="fa-solid fa-gauge-high"></i> Probability Settings</h3>
+                <div class="input-group">
+                    <label for="holdingPeriod">Holding Period (Candles)</label>
+                    <input type="number" id="holdingPeriod" value="10" min="2" max="50">
+                </div>
+                <div class="input-group">
+                    <label for="targetMove">Target Move (%)</label>
+                    <input type="number" id="targetMove" value="1.5" min="0.1" max="10" step="0.1">
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <h3><i class="fa-solid fa-flask"></i> Backtest Settings</h3>
+                <div class="input-group">
+                    <label for="strategy">Strategy Style</label>
+                    <div class="select-wrapper">
+                        <select id="strategy">
+                            <option value="bounce" selected>Bounce (S/R Reversal)</option>
+                            <option value="breakout">Breakout (S/R Breakout)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex-row">
+                    <div class="input-group">
+                        <label for="tpPct">Take Profit (%)</label>
+                        <input type="number" id="tpPct" value="3.0" min="0.1" max="20" step="0.1">
+                    </div>
+                    <div class="input-group">
+                        <label for="slPct">Stop Loss (%)</label>
+                        <input type="number" id="slPct" value="1.5" min="0.1" max="10" step="0.1">
+                    </div>
+                </div>
+            </div>
+
+            <button id="runAnalysisBtn" class="primary-btn">
+                <i class="fa-solid fa-play"></i> Run Calculations
+            </button>
+        </aside>
+
+        <!-- Main Dashboard Content -->
+        <main class="main-content">
+            <!-- Header Statistics Cards -->
+            <header class="dashboard-header">
+                <div class="stat-card gold-border">
+                    <div class="stat-icon bounce-color">
+                        <i class="fa-solid fa-circle-arrow-up"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Support Bounce Prob.</span>
+                        <h2 id="supportProbVal">--%</h2>
+                        <span class="stat-sub">Index going UP at Support</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card rose-border">
+                    <div class="stat-icon breakout-color">
+                        <i class="fa-solid fa-circle-arrow-down"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Resistance Rejection Prob.</span>
+                        <h2 id="resistanceProbVal">--%</h2>
+                        <span class="stat-sub">Index going DOWN at Resistance</span>
+                    </div>
+                </div>
+
+                <div class="stat-card orange-border">
+                    <div class="stat-icon sideways-color">
+                        <i class="fa-solid fa-arrows-left-right"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Sideways Range Prob.</span>
+                        <h2 id="sidewayProbVal">--%</h2>
+                        <span class="stat-sub">Index staying inside Range</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon up-move-color">
+                        <i class="fa-solid fa-arrow-trend-up"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Avg. Upside Move</span>
+                        <h2 id="avgUpMoveVal">--%</h2>
+                        <span class="stat-sub" id="avgUpPtsVal">-- pts</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon down-move-color">
+                        <i class="fa-solid fa-arrow-trend-down"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Avg. Downside Move</span>
+                        <h2 id="avgDownMoveVal">--%</h2>
+                        <span class="stat-sub" id="avgDownPtsVal">-- pts</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Middle Section: Chart & Custom Level Predictor -->
+            <section class="chart-section">
+                <div class="chart-card card">
+                    <div class="card-header">
+                        <h2>
+                            <span id="chartSymbolTitle">NIFTY 50 Index</span> 
+                            <span class="live-indicator"><span class="pulse"></span>Calculated S/R Zones</span>
+                        </h2>
+                        <div class="timeframe-selectors">
+                            <button class="tf-btn" data-period="1mo">1 Month</button>
+                            <button class="tf-btn" data-period="6m">6 Months</button>
+                            <button class="tf-btn active" data-period="ytd">Present Year (YTD)</button>
+                            <button class="tf-btn" data-period="1y">1 Year</button>
+                            <button class="tf-btn" data-period="2y">2 Years</button>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper-relative">
+                        <!-- Chart container -->
+                        <div id="priceChartContainer"></div>
+                        <!-- Horizontal Volume Profile overlay -->
+                        <div id="volumeProfileOverlay"></div>
+                    </div>
+                </div>
+                
+                <div class="predictor-card card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-bullseye"></i> Custom Level Predictor</h2>
+                    </div>
+                    <p class="predictor-intro">Type any custom price level to check its historical bounce and breakout probabilities.</p>
+                    
+                    <div class="predictor-form">
+                        <div class="input-group">
+                            <label for="customPriceLevel">Price Level</label>
+                            <input type="number" id="customPriceLevel" placeholder="Enter level (e.g. 22000)">
+                        </div>
+                        <button id="testCustomLevelBtn" class="secondary-btn">
+                            <i class="fa-solid fa-chart-simple"></i> Evaluate Probability
+                        </button>
+                    </div>
+                    
+                    <div id="predictorResult" class="predictor-result hidden">
+                        <div class="result-header">
+                            <span id="lvlTypeBadge" class="badge">Support</span>
+                            <h3>At Price: <span id="resPrice">0</span></h3>
+                        </div>
+                        <div class="gauge-container">
+                            <div class="gauge-bar">
+                                <div id="gaugeUp" class="gauge-segment up" style="width: 33%;"></div>
+                                <div id="gaugeSideway" class="gauge-segment sideway" style="width: 34%;"></div>
+                                <div id="gaugeDown" class="gauge-segment down" style="width: 33%;"></div>
+                            </div>
+                            <div class="gauge-labels">
+                                <span class="up-label">Up: <strong id="resUpProb">33%</strong></span>
+                                <span style="color: var(--mixed-color);">Sideways: <strong id="resSidewayProb">34%</strong></span>
+                                <span class="down-label">Down: <strong id="resDownProb">33%</strong></span>
+                            </div>
+                        </div>
+                        <div class="move-distributions">
+                            <div class="move-dist-item">
+                                <span class="dist-lbl">Expected Upside Move</span>
+                                <span class="dist-val bounce-color" id="resUpMove">0.0% (0 pts)</span>
+                            </div>
+                            <div class="move-dist-item">
+                                <span class="dist-lbl">Expected Downside Move</span>
+                                <span class="dist-val breakout-color" id="resDownMove">0.0% (0 pts)</span>
+                            </div>
+                            <div class="move-dist-item">
+                                <span class="dist-lbl">Historical Touches</span>
+                                <span class="dist-val" id="resTouches">0</span>
+                            </div>
+                            <div class="move-dist-item" style="border-top: 1px dashed var(--glass-border); padding-top: 6px; margin-top: 6px;">
+                                <span class="dist-lbl" id="lblWeeklyExpiry">Weekly Expiry Reach Prob.</span>
+                                <span class="dist-val" id="resWeeklyExpiryProb" style="color: var(--accent); font-weight: 700;">0.0%</span>
+                            </div>
+                            <div class="move-dist-item">
+                                <span class="dist-lbl" id="lblMonthlyExpiry">Monthly Expiry Reach Prob.</span>
+                                <span class="dist-val" id="resMonthlyExpiryProb" style="color: var(--accent); font-weight: 700;">0.0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bottom Section: Unified Dashboard -->
+            <div class="tabs-nav-wrapper">
+                <div class="tabs-header sticky-tabs">
+                    <button class="tab-btn active" id="btn-srLevels" data-target="srLevelsSection"><i class="fa-solid fa-list-check"></i> S/R Levels & Strength</button>
+                    <button class="tab-btn" id="btn-payoff" data-target="payoffSection"><i class="fa-solid fa-chart-line"></i> Option Pay-off</button>
+                    <button class="tab-btn" id="btn-constituents" data-target="constituentsSection"><i class="fa-solid fa-users-viewfinder"></i> Constituent Expiry</button>
+                    <button class="tab-btn" id="btn-backtest" data-target="backtestSection"><i class="fa-solid fa-chart-pie"></i> Strategy Backtest</button>
+                    <button class="tab-btn" id="btn-tradeLog" data-target="tradeLogSection"><i class="fa-solid fa-receipt"></i> Trade Log</button>
+                </div>
+            </div>
+
+            <!-- 1. S/R Levels & Strength Section -->
+            <section class="card" id="srLevelsSection">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-list-check"></i> S/R Levels & Strength</h2>
+                </div>
+                <div class="table-container">
+                    <table id="levelsTable">
+                        <thead>
+                            <tr>
+                                <th>Level Price</th>
+                                <th>Level Type</th>
+                                <th>Strength (Historical Touches)</th>
+                                <th>Up Probability (Bounce)</th>
+                                <th>Down Probability (Breakdown)</th>
+                                <th>Sideways Probability (Range)</th>
+                                <th>Weekly Expiry Reach</th>
+                                <th>Monthly Expiry Reach</th>
+                                <th>Avg Upside Move</th>
+                                <th>Avg Downside Move</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="10" class="text-center">Run calculations to populate data</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- 2. Options Strategy Pay-off Analyzer Section -->
+            <section class="card" id="payoffSection">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-calculator"></i> Options Strategy Pay-off Analyzer</h2>
+                    <div class="strategy-templates">
+                        <button class="secondary-btn template-btn" data-strategy="buy_call" style="width:auto; display:inline-block; margin:0 4px; padding: 4px 10px; font-size:12px;">Buy Call</button>
+                        <button class="secondary-btn template-btn" data-strategy="sell_call" style="width:auto; display:inline-block; margin:0 4px; padding: 4px 10px; font-size:12px;">Sell Call</button>
+                        <button class="secondary-btn template-btn" data-strategy="buy_put" style="width:auto; display:inline-block; margin:0 4px; padding: 4px 10px; font-size:12px;">Buy Put</button>
+                        <button class="secondary-btn template-btn" data-strategy="bull_call_spread" style="width:auto; display:inline-block; margin:0 4px; padding: 4px 10px; font-size:12px;">Bull Call Spread</button>
+                        <button class="secondary-btn template-btn" data-strategy="bear_put_spread" style="width:auto; display:inline-block; margin:0 4px; padding: 4px 10px; font-size:12px;">Bear Put Spread</button>
+                    </div>
+                </div>
+                
+                <div class="payoff-grid">
+                    <div class="payoff-builder-panel">
+                        <h3>Strategy Legs</h3>
+                        <table id="payoffLegsTable">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40px;">Active</th>
+                                    <th>Direction</th>
+                                    <th>Strike Price</th>
+                                    <th>Type</th>
+                                    <th>Premium (LTP)</th>
+                                    <th>Qty (Lot)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="leg-row" data-leg="0">
+                                    <td class="text-center"><input type="checkbox" class="leg-active" checked></td>
+                                    <td>
+                                        <select class="leg-dir">
+                                            <option value="buy" selected>BUY</option>
+                                            <option value="sell">SELL</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="number" class="leg-strike" value="23550"></td>
+                                    <td>
+                                        <select class="leg-type">
+                                            <option value="CE" selected>Call (CE)</option>
+                                            <option value="PE">Put (PE)</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="number" class="leg-premium" value="240" step="0.5"></td>
+                                    <td><input type="number" class="leg-qty" value="50" step="1"></td>
+                                </tr>
+                                <tr class="leg-row" data-leg="1">
+                                    <td class="text-center"><input type="checkbox" class="leg-active"></td>
+                                    <td>
+                                        <select class="leg-dir">
+                                            <option value="buy">BUY</option>
+                                            <option value="sell" selected>SELL</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="number" class="leg-strike" value="23700"></td>
+                                    <td>
+                                        <select class="leg-type">
+                                            <option value="CE" selected>Call (CE)</option>
+                                            <option value="PE">Put (PE)</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="number" class="leg-premium" value="120" step="0.5"></td>
+                                    <td><input type="number" class="leg-qty" value="50" step="1"></td>
+                                </tr>
+                                <tr class="leg-row" data-leg="2">
+                                    <td class="text-center"><input type="checkbox" class="leg-active"></td>
+                                    <td>
+                                        <select class="leg-dir">
+                                            <option value="buy" selected>BUY</option>
+                                            <option value="sell">SELL</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="number" class="leg-strike" value="23400"></td>
+                                    <td>
+                                        <select class="leg-type">
+                                            <option value="CE">Call (CE)</option>
+                                            <option value="PE" selected>Put (PE)</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="number" class="leg-premium" value="150" step="0.5"></td>
+                                    <td><input type="number" class="leg-qty" value="50" step="1"></td>
+                                </tr>
+                                <tr class="leg-row" data-leg="3">
+                                    <td class="text-center"><input type="checkbox" class="leg-active"></td>
+                                    <td>
+                                        <select class="leg-dir">
+                                            <option value="buy">BUY</option>
+                                            <option value="sell" selected>SELL</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="number" class="leg-strike" value="23200"></td>
+                                    <td>
+                                        <select class="leg-type">
+                                            <option value="CE">Call (CE)</option>
+                                            <option value="PE" selected>Put (PE)</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="number" class="leg-premium" value="80" step="0.5"></td>
+                                    <td><input type="number" class="leg-qty" value="50" step="1"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div style="margin-top: 12px; display: flex; gap: 8px;">
+                            <button id="recalcPayoffBtn" class="primary-btn" style="padding: 10px; font-size: 13px; border-radius: 8px; width: 100%;">
+                                <i class="fa-solid fa-arrows-rotate"></i> Recalculate Pay-off
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="payoff-display-panel">
+                        <div class="payoff-display-header">
+                            <div class="payoff-summary">
+                                <div class="summary-item">
+                                    <span class="lbl">Max Profit</span>
+                                    <strong id="payoffMaxProfit" class="profit-color">Unlimited</strong>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="lbl">Max Loss</span>
+                                    <strong id="payoffMaxLoss" class="loss-color">--</strong>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="lbl">Break Even</span>
+                                    <strong id="payoffBreakEven" style="color: var(--accent);">--</strong>
+                                </div>
+                            </div>
+                            <div class="view-toggles" style="background-color: var(--bg-primary); padding: 4px; border-radius: 8px; border: 1px solid var(--glass-border); display: flex;">
+                                <button class="payoff-toggle-btn active" data-view="graph" style="background:transparent; border:none; padding:4px 10px; font-size:11px; border-radius:6px; color:var(--text-secondary); cursor:pointer;">Graph</button>
+                                <button class="payoff-toggle-btn" data-view="table" style="background:transparent; border:none; padding:4px 10px; font-size:11px; border-radius:6px; color:var(--text-secondary); cursor:pointer;">Table</button>
+                            </div>
+                        </div>
+                        
+                        <div id="payoffGraphContainer" class="svg-chart-container">
+                            <!-- SVG payoff graph drawn dynamically -->
+                        </div>
+                        
+                        <div id="payoffTableContainer" class="table-container hidden" style="max-height: 250px;">
+                            <table id="payoffTable">
+                                <thead>
+                                    <tr>
+                                        <th>Target Price</th>
+                                        <th>Price Change (%)</th>
+                                        <th>Net PnL (₹ / $)</th>
+                                        <th>Reach Prob. (Expiry)</th>
+                                        <th>Outcome</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 3. Constituent Expiry Probabilities Section -->
+            <section class="card" id="constituentsSection">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-users-viewfinder"></i> Constituent Expiry Probabilities</h2>
+                    <span class="live-indicator" id="constituentsExpiryInfo" style="background-color: var(--accent-glow); color: var(--accent); border-color: var(--accent); font-size: 11px;">Monthly Expiry: --</span>
+                </div>
+                <div class="table-container">
+                    <table id="constituentsTable">
+                        <thead>
+                            <tr>
+                                <th>Constituent Stock</th>
+                                <th>Symbol</th>
+                                <th>Index Weight</th>
+                                <th>Current Price</th>
+                                <th>Nearest Support</th>
+                                <th>Reach Prob. (Support)</th>
+                                <th>Nearest Resistance</th>
+                                <th>Reach Prob. (Resistance)</th>
+                                <th>Chart View</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="9" class="text-center">Run calculations to load constituents data</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- 3. Strategy Backtest Summary Section -->
+            <section class="card" id="backtestSection">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-chart-pie"></i> Strategy Backtest Summary</h2>
+                </div>
+                <div class="backtest-grid">
+                    <div class="backtest-metrics-panel">
+                        <h3>Performance Metrics</h3>
+                        <div class="metric-list">
+                            <div class="metric-row">
+                                <span>Net Profit</span>
+                                <strong id="btNetProfit" class="profit-color">--</strong>
+                            </div>
+                            <div class="metric-row">
+                                <span>Total Return %</span>
+                                <strong id="btTotalReturn" class="profit-color">--%</strong>
+                            </div>
+                            <div class="metric-row">
+                                <span>Total Trades</span>
+                                <strong id="btTotalTrades">--</strong>
+                            </div>
+                            <div class="metric-row">
+                                <span>Win Rate</span>
+                                <strong id="btWinRate">--%</strong>
+                            </div>
+                            <div class="metric-row">
+                                <span>Wins / Losses</span>
+                                <strong id="btWinLoss">-- / --</strong>
+                            </div>
+                            <div class="metric-row">
+                                <span>Max Drawdown</span>
+                                <strong id="btMaxDrawdown" class="loss-color">--%</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="equity-chart-panel">
+                        <h3>Equity Curve</h3>
+                        <div id="equityChartContainer"></div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 4. Trade Log Section -->
+            <section class="card" id="tradeLogSection">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-receipt"></i> Complete Trade Log</h2>
+                </div>
+                <div class="table-container">
+                    <table id="tradesTable">
+                        <thead>
+                            <tr>
+                                <th>Trade Type</th>
+                                <th>Entry Date</th>
+                                <th>Entry Price</th>
+                                <th>Exit Date</th>
+                                <th>Exit Price</th>
+                                <th>PnL (%)</th>
+                                <th>PnL ($ / ₹)</th>
+                                <th>Duration (Days)</th>
+                                <th>Exit Reason</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="9" class="text-center">Run strategy backtest to view trade log</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Loader overlay -->
+    <div id="loader" class="loader-overlay hidden">
+        <div class="loader-content">
+            <div class="spinner"></div>
+            <p>Crunching historical data & running S/R analytics...</p>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
