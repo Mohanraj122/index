@@ -371,6 +371,8 @@ select {
     padding: 20px;
     box-shadow: 0 4px 30px var(--glass-shadow);
     backdrop-filter: blur(10px);
+    min-width: 0;
+    max-width: 100%;
 }
 
 .card-header {
@@ -654,15 +656,21 @@ select {
 .move-dist-item {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     font-size: 12px;
+    width: 100%;
 }
 
 .dist-lbl {
     color: var(--text-secondary);
+    flex: 1;
+    padding-right: 12px;
 }
 
 .dist-val {
     font-weight: 600;
+    flex-shrink: 0;
+    text-align: right;
 }
 
 /* Sticky Navigation System */
@@ -794,6 +802,8 @@ tr:hover td {
     display: flex;
     flex-direction: column;
     gap: 12px;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .backtest-metrics-panel h3 {
@@ -831,6 +841,8 @@ tr:hover td {
 .equity-chart-panel {
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .equity-chart-panel h3 {
@@ -924,6 +936,8 @@ tr:hover td {
     display: flex;
     flex-direction: column;
     gap: 12px;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .payoff-builder-panel h3 {
@@ -959,6 +973,8 @@ tr:hover td {
     flex-direction: column;
     gap: 16px;
     min-height: 350px;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .payoff-display-header {
