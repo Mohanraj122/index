@@ -1144,14 +1144,26 @@ tr:hover td {
         padding: 16px;
     }
 
+    .predictor-intro {
+        font-size: 11px;
+    }
+
     .result-header {
         flex-wrap: wrap;
         gap: 8px;
     }
 
+    .result-header h3 {
+        font-size: 14px;
+    }
+
     .gauge-labels {
         flex-wrap: wrap;
         gap: 4px;
+    }
+
+    .move-dist-item {
+        font-size: 11px;
     }
     
     .payoff-grid {
